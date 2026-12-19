@@ -70,3 +70,13 @@ diagnostic capture and is not regenerated from the fixed binary.
 - CP10/CP11 FPU enable via CPACR (`0xE000ED88`).
 - GPIO 23 PWM mode configuration for the RT6150 DC-DC regulator.
 - `__dmb()` barriers in the lock-free ring buffer shared by Core 0 and Core 1.
+## Acknowledgments & Collaborative Problem Solving
+
+This investigation was a collaborative engineering effort involving the project author and three AI assistants: **OpenAI's ChatGPT**, **Google's Gemini**, and **DeepSeek**.
+
+- **Project author:** Led the practical hardware testing, firmware experiments, verification, and final implementation.
+- **ChatGPT (OpenAI):** Played a key role in systematic debugging, logical analysis, tracing the HardFault, and identifying the underlying USB DPRAM alignment issue.
+- **Google Gemini:** Contributed rapid technical research, cross-checking, diagnostic tooling, and alternative perspectives during the investigation.
+- **DeepSeek:** Executed the rapid code modifications, firmware builds, disassembly checks, and repository structuring directly inside the IDE.
+
+The root cause and proposed fix were validated through practical project testing.
