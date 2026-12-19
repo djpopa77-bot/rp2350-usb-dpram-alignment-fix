@@ -1,0 +1,34 @@
+RP2350 USB DPRAM HardFault — Original Crash Evidence
+=====================================================
+
+Platform: Raspberry Pi Pico 2 (RP2350, rp2350-arm-s), Pico SDK 2.3.1
+Project:  mdac_adc2 (USB Audio Class 2 asynchronous output + HID)
+
+Captured crash facts
+--------------------
+STACKED_PC        : 0x10005D3C
+Faulting insn     : strh r3, [r0, #0]   (inside newlib memcpy())
+Destination       : 0x50100180          (USB DPRAM endpoint buffer)
+Transfer length   : 3 bytes             (UAC2 asynchronous Feedback IN, EP 0x81)
+Failure           : BusFault -> escalated to HardFault
+
+Context
+-------
+The device enumerates as a USB Audio Class 2 asynchronous playback device.
+Its Feedback IN endpoint (EP 0x81) sends a 3-byte, 10.14 fixed-point feedback
+value. The UDP transfer path filled the endpoint buffer in USB DPRAM with a
+direct call to:
+
+    memcpy((void*)ep->buf, buf, len);   // len == 3 for Feedback IN
+
+For this 3-byte transfer the toolchain selected newlib's memcpy(), which
+executed a 16-bit store (`strh r3, [r0, #0]`) with r0 pointing into USB DPRAM
+(0x50100180). The resulting bus fault escalated to HardFault, so the firmware
+never reached normal audio streaming.
+
+Important provenance note
+-------------------------
+The original crashing ELF and its map file were overwritten by later working
+builds. This evidence is preserved from the original crash diagnostic capture
+and is NOT regenerated from the current fixed binary. The fixed build artifacts
+are archived separately under evidence/fixed/.

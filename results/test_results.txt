@@ -1,0 +1,24 @@
+mdac_adc2 RP2350 Project — Verified Test Results
+================================================
+
+Target: Raspberry Pi Pico 2 (RP2350, rp2350-arm-s), Pico SDK 2.3.1
+Build:  build/mdac_adc2.uf2 (Release, 0 errors, 0 warnings)
+
+Project test results
+--------------------
+- USB device enumeration is instant in USB Tree Viewer and Windows Sound.
+- UAC2 asynchronous Feedback IN is active: 3-byte feedback packets are sent
+  on EP 0x81.
+- Audio OUT streaming is active on EP 0x01 (isochronous OUT).
+- USB String Descriptors are readable and enumerate correctly.
+- Full audio playback path works: USB OUT -> ring buffer -> Core 1 ASRC ->
+  I2S DMA -> I2S output.
+- Playback was tested across supported sample rates up to 192 kHz.
+- LED status reflects normal playback state (blinking while idle/buffering,
+  solid ON while playing).
+
+Notes
+-----
+These results were collected on the fixed firmware using aligned 32-bit USB
+DPRAM accesses (usb_dpram_write/usb_dpram_read) in place of direct memcpy()
+calls on USB DPRAM.

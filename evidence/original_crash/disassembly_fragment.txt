@@ -1,0 +1,39 @@
+RP2350 USB DPRAM HardFault — Disassembly Fragment (Preserved Capture)
+======================================================================
+
+Provenance
+----------
+The original crashing ELF was overwritten by the later working build.
+The fragment below is preserved from the original crash diagnostic capture
+(STACKED_PC = 0x10005D3C) and is not extracted from the current fixed ELF.
+
+Faulting instruction
+--------------------
+    10005D3C:   strh    r3, [r0, #0]       ; 16-bit store into USB DPRAM
+
+Crash decoding
+--------------
+STACKED_PC        = 0x10005D3C
+Symbol context    : newlib memcpy() (compiler-selected routine)
+r0 (destination)  : 0x50100180  (USB DPRAM endpoint buffer for Feedback IN)
+Transfer length   : 3 bytes
+Exception         : BusFault -> HardFault
+
+Why this path was taken
+-----------------------
+A 3-byte Feedback IN transfer reached:
+
+    memcpy((void*)ep->buf, buf, len);
+
+newlib's general memcpy() handles the length at run time. For an odd/partial
+tail it can emit 8-bit and 16-bit stores rather than only aligned 32-bit word
+stores. On this RP2350 target the halfword store (`strh`) to USB DPRAM at
+0x50100180 faulted, escalating to HardFault.
+
+Fix summary
+-----------
+The transfer path was changed to stage the source bytes into aligned 32-bit
+words and write USB DPRAM only with 32-bit stores via usb_dpram_write().
+Incoming DPRAM reads likewise use aligned 32-bit loads via usb_dpram_read().
+See source/usb_dpram_write.c and evidence/fixed/fixed_firmware.dis for the
+fixed implementation.
